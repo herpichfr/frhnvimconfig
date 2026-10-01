@@ -43,12 +43,13 @@ set -g @yank_selection 'primary'
 # bind -t vi-copy 'y' copy-selection
 set-window-option -g mode-keys vi
 bind -T copy-mode-vi y send-keys -X copy-pipe-and-cancel "xclip -in -selection clipboard"
+bind -T copy-mode-vi v send-keys -X begin-selection
 # bind -t vi-copy 'Space' halfpage-down
 # bind -t vi-copy 'Bspace' halfpage-up
 
 # extra commands for interacting with the ICCCM clipboard
 bind C-c run "tmux save-buffer - | xclipboard -i -sel clipboard"
-bind C-v run "tmux set-buffer \"$(xclipboard -o -sel clipboard)\"; tmux paste-buffer"
+bind C-v run "tmux set-buffer \"$(xclip -o -selection clipboard)\"; tmux paste-buffer"
 
 # easy-to-remember split pane commands
 bind - split-window -v
@@ -161,7 +162,7 @@ set -g mouse off
 
 # set the default terminal mode to 256color mode
 set -g default-terminal "screen-256color" # if active disable the colors of .dircolors from .bashrc
-set -ga terminal-overrides ",xterm-256color*:Tc"
+set -ga terminal-overrides ",xterm-256color*:RGB"
 
 # Colors
 set -g status-bg "#202020" # background color of status bar
@@ -177,10 +178,7 @@ set -g display-panes-active-colour "#ee82ee" #"#a66ebe"
 set -g set-titles on
 set -g set-titles-string "#T"
 
-#temp="#(.tmux/cpu_temp/cpu_temp_status_bg.sh) CPU: #(sensors | grep 'CPU Temperature' | awk '{print $3}') | #(.tmux/cpu_temp/cores_status.sh)"
-
-# batt="#(.tmux/scripts/battery_icon.sh) #(.tmux/scripts/battery_percentage.sh) |"
-resto='#(.tmux/scripts/getweather.sh) | #(hostname) | %a %h-%d %H:%M |'
+resto='#(hostname) | %a %h-%d %H:%M |'
 mem='#(.tmux/scripts/mem_status_bg.sh) MEM: #(.tmux/scripts/mem_status_perc.sh) #[fg=default]#[bg=default]|'
 gpu_bar="#(.tmux/scripts/get_gpu_load.sh)|"
 cpu_bar="#[fg=default] CPU: #(.tmux/scripts/cpu_usage.sh)#[fg=default]#[bg=default]"

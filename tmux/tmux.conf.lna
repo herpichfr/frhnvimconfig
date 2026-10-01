@@ -41,18 +41,19 @@ set -g @yank_selection 'primary'
 # bind p paste-buffer
 # bind -t vi-copy 'v' begin-selection
 # bind -t vi-copy 'y' copy-selection
-set-window-option -g mode-keys vi
 bind -T copy-mode-vi y send-keys -X copy-pipe-and-cancel "xclip -in -selection clipboard"
+bind -T copy-mode-vi v send-keys -X begin-selection
 # bind -t vi-copy 'Space' halfpage-down
 # bind -t vi-copy 'Bspace' halfpage-up
 
 # extra commands for interacting with the ICCCM clipboard
-bind C-c run "tmux save-buffer - | xclipboard -i -sel clipboard"
-bind C-v run "tmux set-buffer \"$(xclipboard -o -sel clipboard)\"; tmux paste-buffer"
+bind C-c run "tmux save-buffer - | xclip -i -selection clipboard"
+bind C-v run "tmux set-buffer \"$(xclip -o -selection clipboard)\"; tmux paste-buffer"
 
-# easy-to-remember split pane commands
-bind - split-window -v
-bind | split-window -h
+# easy-to-remember split pane commands (preserving current path)
+bind - split-window -v -c "#{pane_current_path}"
+bind | split-window -h -c "#{pane_current_path}"
+bind c new-window -c "#{pane_current_path}"
 unbind '"'
 unbind %
 
@@ -87,8 +88,8 @@ bind n next-window
 unbind C-A
 bind C-A command-prompt "rename-window %%"
 
-# other ^L
-unbind ^L
+# other ^L or C-z: fast toggle between the current and last window
+bind C-z last-window
 bind ^L last-window
 
 # prev ^P p  
@@ -113,11 +114,9 @@ bind K confirm-before "kill-window"
 unbind k
 bind k confirm-before "kill-window"
 
-# redisplay ^L l 
-unbind ^L
-bind ^L refresh-client
-unbind l
-bind l refresh-client
+# refresh / reload
+bind r refresh-client
+bind R source-file ~/.tmux.conf \; display-message "tmux.conf reloaded!"
 
 # focus up - movement between panes with movements
 unbind M-Left
@@ -143,31 +142,26 @@ bind -r C-Right resize-pane -R 1
 
 # Fix minimal annoyances
 set -g base-index 1
+setw -g pane-base-index 1
 set -g escape-time 0
 setw -g aggressive-resize on
 set -g renumber-windows on
-set -g visual-activity on
 
 # " windowlist -b
-unbind '"'
 bind '"' choose-window
 
-# Unable scrolling
-#setw -g mode-mouse off
-#set -g mouse-select-pane off
-#set -g mouse-resize-pane off
-#set -g mouse-select-window off
-set -g mouse off
+# Mouse mode (off by default, toggle with prefix + m)
+set -g mouse on
+set -s set-clipboard on
+bind m set -g mouse \; display-message "Mouse: #{?mouse,ON,OFF}"
 
-# set the default terminal mode to 256color mode
-set -g default-terminal "screen-256color" # if active disable the colors of .dircolors from .bashrc
-set -ga terminal-overrides ",xterm-256color*:Tc"
+# Terminal mode and 24-bit RGB true color support
+set -g default-terminal "screen-256color"
+set -ga terminal-overrides ",xterm-256color*:RGB,screen-256color*:RGB"
 
-# Colors
-set -g status-bg "#202020" # background color of status bar
-set -g status-fg "#aaabad" # letter colors in the indentification bar 
-# set -g status-right-bg "#202020" # right part of status-bar
-# set -g status-right-fg "#aaabad" # letter colors of right side status bar
+# Colors & status bar style
+set -g status-style "bg=#202020,fg=#aaabad"
+set -g status-interval 5
 set -g display-panes-colour "#696969" # borders of inactive pane
 set -g display-panes-active-colour "#ee82ee" #"#a66ebe"
 # set -g pane-active-border-fg "#008b8b" #border of active pane
@@ -177,15 +171,13 @@ set -g display-panes-active-colour "#ee82ee" #"#a66ebe"
 set -g set-titles on
 set -g set-titles-string "#T"
 
-#temp="#(.tmux/cpu_temp/cpu_temp_status_bg.sh) CPU: #(sensors | grep 'CPU Temperature' | awk '{print $3}') | #(.tmux/cpu_temp/cores_status.sh)"
-
-# batt="#(.tmux/scripts/battery_status_bg.sh) #(.tmux/scripts/battery_icon.sh) #(.tmux/scripts/battery_remain.sh)"
-temp="#(.tmux/cpu_temp/cpu_temp_status_bg_ryzen.sh) #(sensors | grep 'Tctl' | awk '{print $2}')" 
-mem='#(.tmux/cpu_temp/mem_status_bg.sh) MEM: #(.tmux/cpu_temp/mem_status_perc.sh)#[bg=black] |'
-resto='#(.tmux/scripts/net_info.sh) | #(hostname) | %a %h-%d %H:%M | '
-cpu_bar="#[fg=default] CPU: #(.tmux/scripts/cpu_usage.sh)#[fg=default]#[bg=default] "
+resto='#(hostname) | %a %h-%d %H:%M |'
+mem='#(.tmux/scripts/mem_status_bg.sh) MEM: #(.tmux/scripts/mem_status_perc.sh) #[fg=default]#[bg=default]|'
+gpu_bar="#(.tmux/scripts/get_gpu_load.sh)|"
+cpu_bar="#[fg=default] CPU: #(.tmux/scripts/cpu_usage.sh)#[fg=default]#[bg=default]"
+temp="#(.tmux/cpu_temp/cpu_temp_status_bg.sh) #(sensors | grep 'Package id 0:' | awk '{printf $4}')" 
 set -g status-right-length 150
-set -g status-right $resto$mem$cpu_bar$temp
+set -g status-right $resto$mem$gpu_bar$cpu_bar$temp
 set -g status-left-length 50
 
 # List of plugins 
