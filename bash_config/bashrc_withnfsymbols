@@ -237,10 +237,11 @@ fi
 
 # update PYTHONPATH with my packages dir
 # export PYTHONPATH="${PYTHONPATH}:$HOME/bin/hfit_funcs:$HOME/.local/bin/"
-# export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 # export PATH="$HOME/.local/bin/lvim:$PATH"
 # export PATH="$HOME/.nvm/versions/node/v20.3.1/bin:$PATH"
 # export PATH="$HOME/bin:$PATH:/snap/bin"
+# export PATH="$HOME/.npm/bin:$PATH"
 
 # Search for the latest Python venv (e.g., py311, py312, py313) in HOME
 LATEST_VENV=$(ls -d $HOME/py[0-9]* 2>/dev/null | sort -V | tail -n 1)
@@ -297,3 +298,8 @@ echo -e "${C_RED}
 "
 
 source /home/herpich/.config/broot/launcher/bash/br
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/herpich/.local/bin:$PATH"
+. "$HOME/.cargo/env"

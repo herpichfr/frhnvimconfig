@@ -1,0 +1,342 @@
+source ~/.local/share/blesh/ble.sh --noattach
+# ~/.bashrc: executed by bash(1) for non-login shells.
+# see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
+# for examples
+
+# If not running interactively, don't do anything
+case $- in
+    *i*) ;;
+      *) return;;
+esac
+
+# don't put duplicate lines or lines starting with space in the history.
+# See bash(1) for more options
+HISTCONTROL=ignoreboth
+
+# append to the history file, don't overwrite it
+shopt -s histappend
+
+# for setting history length see HISTSIZE and HISTFILESIZE in bash(1)
+HISTSIZE=50000
+HISTFILESIZE=100000
+HISTTIMEFORMAT="%F %T "
+
+# check the window size after each command and, if necessary,
+# update the values of LINES and COLUMNS.
+shopt -s checkwinsize
+
+# enable recursive globbing (**), auto-cd into directories, and typo correction
+shopt -s globstar
+shopt -s autocd
+shopt -s cdspell 2>/dev/null
+shopt -s dirspell 2>/dev/null
+
+# make less more friendly for non-text input files, see lesspipe(1)
+[ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
+
+# set variable identifying the chroot you work in (used in the prompt below)
+if [ "${debian_chroot:-}" = "" ] && [ -r /etc/debian_chroot ]; then
+    debian_chroot=$(cat /etc/debian_chroot)
+fi
+
+# set a fancy prompt (non-color, unless we know we "want" color)
+case "$TERM" in
+    xterm-color) color_prompt=yes;;
+esac
+
+# uncomment for a colored prompt, if the terminal has the capability; turned
+# off by default to not distract the user: the focus in a terminal window
+# should be on the output of commands, not on the prompt
+force_color_prompt=yes
+
+if [ "$force_color_prompt" != "" ]; then
+    if [ -x /usr/bin/tput ] && tput setaf 1 >&/dev/null; then
+	# We have color support; assume it's compliant with Ecma-48
+	# (ISO/IEC-6429). (Lack of such support is extremely rare, and such
+	# a case would tend to support setf rather than setaf.)
+	color_prompt=yes
+    else
+	color_prompt=
+    fi
+fi
+
+# define my own colors
+export C_RED='\e[01;31m'
+export C_GREEN='\e[01;32m'
+export C_BLUE='\e[01;34m'
+export C_YELLOW='\e[01;33m'
+export C_CYAN='\e[01;36m'
+export C_BLACK='\e[01;30m'
+export C_BLACK_BLACK='\e[30;40m'
+export C_YELLOW_BG='\e[30;43m'
+export C_YELLOW_BLUE='\e[43;44m'
+export C_BLUEBG_LIGHTGREEN=$'\e[92;44m'
+export C_BLUEBG_LIGHTBLACK=$'\e[90;44m'
+export C_BLACKFG_BLUEBG=$'\e[30;44m'
+export C_BLACKBG_BLUEFG=$'\e[34;40m'
+export C_BLACKBG_GRAYFG=$'\e[90;40m'
+export C_GRAYBG_BLACKFG=$'\e[30;100m'
+export C_WHITE_BLUE='\e[37;44m'
+export C_BLACK_WHITE='\e[30;47m'
+export C_CYANBG_BLACKFG=$'\e[30;46m'
+export C_GRAYBG_BYELLOWFG=$'\e[93;100;1m'
+export C_WHITE='\e[01;37m'
+# reset background and text color
+export C_RESET='\e[0m'
+
+# create some nice symbols
+export ARROW=$'\ue0b0'
+export FWD_ARROW=$'\uE0B1'
+export GIT_SYMBOL=$'\uE0A0'
+export TERMINAL_BADGE=$'\uf120'
+export TERMINAL_TMUX=$'\uebc8'
+export LINUX_UBUNTU=$'\uf31b'
+export LINUX_ARCH=$'\uebc6'
+export LINUX_DEBIAN=$'\uf306'
+export PYENV_SYMBOL=$'\ue73c'
+
+# get if current directory is a git repo and branch
+function _parse_git_branch {
+    local gitrepo
+    gitrepo=$(git branch --no-color 2> /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/\1/')
+    if [[ -n "$gitrepo" ]]; then
+        local gstatus
+        gstatus=$(git status 2> /dev/null)
+        local gitstatus=""
+        if [[ "$gstatus" =~ "nothing to commit, working tree clean" ]]; then
+            if [[ "$gstatus" =~ "Your branch is ahead of" ]]; then
+                gitstatus="󰜷"
+                printf "\[${C_YELLOW_BG}\]${ARROW} \[${C_RED}\]${GIT_SYMBOL} \[${C_RED}\]%s %s \[${C_YELLOW_BLUE}\]\[${C_YELLOW}\]${ARROW}" "$gitrepo" "$gitstatus"
+            elif [[ "$gstatus" =~ "Your branch is behind" ]]; then
+                gitstatus="󰜮"
+                printf "\[${C_YELLOW_BG}\]${ARROW} \[${C_RED}\]${GIT_SYMBOL} \[${C_RED}\]%s %s \[${C_YELLOW_BLUE}\]\[${C_YELLOW}\]${ARROW}" "$gitrepo" "$gitstatus"
+            elif [[ "$gstatus" =~ "Your branch is up to date" ]] || [[ "$gstatus" =~ "Your branch is up-to-date" ]]; then
+                printf "\[${C_BLACK_WHITE}\]${ARROW} \[${C_BLUE}\]${GIT_SYMBOL} \[${C_BLUE}\]%s \[${C_WHITE_BLUE}\]${ARROW}" "$gitrepo"
+            else
+                gitstatus=" "
+                printf "\[${C_YELLOW_BG}\]${ARROW} \[${C_RED}\]${GIT_SYMBOL} \[${C_RED}\]%s %s \[${C_YELLOW_BLUE}\]\[${C_YELLOW}\]${ARROW}" "$gitrepo" "$gitstatus"
+            fi
+        else
+            if [[ "$gstatus" =~ "no changes added to commit" ]]; then
+                gitstatus=$'\ueafc'
+                printf "\[${C_YELLOW_BG}\]${ARROW} \[${C_RED}\]${GIT_SYMBOL} \[${C_RED}\]%s %s \[${C_YELLOW_BLUE}\]\[${C_YELLOW}\]${ARROW}" "$gitrepo" "$gitstatus"
+            elif [[ "$gstatus" =~ "nothing added to commit but untracked files present" ]]; then
+                gitstatus=$'\uf127'
+                printf "\[${C_BLACK_WHITE}\]${ARROW} \[${C_BLUE}\]${GIT_SYMBOL} \[${C_BLUE}\]%s %s \[${C_WHITE_BLUE}\]${ARROW}" "$gitrepo" "$gitstatus"
+            else
+                gitstatus=" "
+                printf "\[${C_YELLOW_BG}\]${ARROW} \[${C_RED}\]${GIT_SYMBOL} \[${C_RED}\]%s %s \[${C_YELLOW_BLUE}\]\[${C_YELLOW}\]${ARROW}" "$gitrepo" "$gitstatus"
+            fi
+        fi
+    else
+        printf '\[%s\]%s' "${C_BLACKFG_BLUEBG}" "${ARROW}"
+    fi
+}
+
+function _get_python_venv {
+    if [[ -n "$VIRTUAL_ENV" ]]; then
+        printf "${C_GRAYBG_BYELLOWFG}${PYENV_SYMBOL} %s ${C_BLACKBG_GRAYFG}${ARROW}" "$(basename "$VIRTUAL_ENV")"
+    else
+        printf ""
+    fi
+}
+
+function _update_ps1() {
+    if [[ "$PWD" == "$HOME" ]]; then
+        SHORT_PATH=$(printf "%s %s" "$C_BLUEBG_LIGHTGREEN" "$C_BLUEBG_LIGHTGREEN")
+    elif [[ "$PWD" == "$HOME/"* ]]; then
+        SHORT_PATH=$(printf "${C_BLUEBG_LIGHTGREEN} / %s" "${PWD#$HOME/}" | sed "s|/| ${C_BLUEBG_LIGHTBLACK}${FWD_ARROW}${C_BLUEBG_LIGHTGREEN} |g")
+    elif [[ "$PWD" == "$HOME"* ]]; then
+        SHORT_PATH=$(printf "${C_BLUEBG_LIGHTGREEN} / %s" "${PWD#$HOME}" | sed "s|/| ${C_BLUEBG_LIGHTBLACK}${FWD_ARROW}${C_BLUEBG_LIGHTGREEN} |g")
+    else
+        SHORT_PATH=$(printf "${C_BLUEBG_LIGHTGREEN}%s" "$PWD" | sed "s|/| ${C_BLUEBG_LIGHTBLACK}${FWD_ARROW}${C_BLUEBG_LIGHTGREEN} |g")
+    fi
+
+    # Distro icon (cached to avoid running lsb_release on every command)
+    if [ -z "$LINUX_FLAVOUR" ]; then
+        if [ -f /etc/os-release ]; then
+            . /etc/os-release
+            case "$ID" in
+                debian) LINUX_FLAVOUR="${LINUX_DEBIAN}" ;;
+                ubuntu) LINUX_FLAVOUR="${LINUX_UBUNTU}" ;;
+                arch)   LINUX_FLAVOUR="${LINUX_ARCH}" ;;
+                *)      LINUX_FLAVOUR="${LINUX_UBUNTU}" ;;
+            esac
+        else
+            LINUX_FLAVOUR="${LINUX_UBUNTU}"
+        fi
+    fi
+
+    # Python virtualenv info (plain text for width calculation, styled for prompt)
+    local venv_vis=""
+    local venv_prompt=""
+    if [[ -n "$VIRTUAL_ENV" ]]; then
+        local venv_name
+        venv_name="$(basename "$VIRTUAL_ENV")"
+        venv_vis="${PYENV_SYMBOL} ${venv_name} ${ARROW} "
+        venv_prompt="\[${C_GRAYBG_BYELLOWFG}\]${PYENV_SYMBOL} ${venv_name} \[${C_BLACKBG_GRAYFG}\]${ARROW}\[${C_RESET}\] "
+    else
+        venv_vis=" "
+        venv_prompt=" "
+    fi
+
+    local chroot_vis="${debian_chroot:+($debian_chroot)}"
+    local chroot_prompt="${debian_chroot:+($debian_chroot)}"
+    local short_host="${HOSTNAME%%.*}"
+
+    # In PS1, \A expands to HH:MM (5 characters)
+    local line1_prefix_vis="${chroot_vis}${venv_vis}[00:00]${short_host}@password"
+    local target_col=${#line1_prefix_vis}
+
+    # Visible length on Line 2 before padding
+    local prefix2_vis=" ${TERMINAL_TMUX} ${LINUX_FLAVOUR} ${TERMINAL_BADGE}"
+    local prefix2_len=${#prefix2_vis}
+
+    # Padding so that FWD_ARROW aligns exactly with the 'd' from password
+    local pad_len=$(( target_col - prefix2_len - 3 ))
+    if [ $pad_len -lt 0 ]; then pad_len=0; fi
+    local padding
+    padding=$(printf "%*s" "$pad_len" "")
+
+    # Line 2 prompt: cyan icons, padding and FWD_ARROW in C_BLACKBG_BLUEFG, reset
+    local line2_prompt=" \[${C_CYAN}\]${TERMINAL_TMUX} ${LINUX_FLAVOUR} ${TERMINAL_BADGE} ${C_GRAYBG_BLACKFG}${ARROW}\[${C_GRAYBG_BYELLOWFG}\]${padding}${C_BLACKBG_GRAYFG}${ARROW}\[${C_RESET}\] "
+
+
+    PS1="${chroot_prompt}${venv_prompt}\[${C_YELLOW}\][\A]\[${C_GREEN}\]\h@password $(_parse_git_branch) ${SHORT_PATH} \[${C_BLACKBG_BLUEFG}\]${ARROW}\[${C_RESET}\]\n${line2_prompt}"
+}
+
+if [ "$color_prompt" = yes ]; then
+    PROMPT_COMMAND="_update_ps1; $PROMPT_COMMAND"
+else
+    PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
+fi
+unset color_prompt force_color_prompt
+
+# If this is an xterm set the title to user@host:dir
+case "$TERM" in
+xterm*|rxvt*)
+    PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
+    ;;
+*)
+    ;;
+esac
+
+# enable color support of ls and also add handy aliases
+if [ -x /usr/bin/dircolors ]; then
+    test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
+    alias ls='ls --color=auto'
+    #alias ls='eza'
+    alias dir='dir --color=auto'
+    alias vdir='vdir --color=auto'
+    
+    alias grep='grep --color=auto'
+    alias fgrep='fgrep --color=auto'
+    alias egrep='egrep --color=auto'
+fi
+
+# colored GCC warnings and errors
+export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
+
+# some more ls aliases
+alias ll='eza -lAh'
+alias la='eza -A'
+alias l='ls -CF'
+
+# Alias definitions.
+# You may want to put all your additions into a separate file like
+# ~/.bash_aliases, instead of adding them here directly.
+# See /usr/share/doc/bash-doc/examples in the bash-doc package.
+
+if [ -f ~/.bash_aliases ]; then
+    . ~/.bash_aliases
+fi
+
+# my aliases
+alias rsync='rsync -avu --copy-unsafe-links --progress'
+alias q='exit'
+alias ej='eject'
+alias pbcopy='xclip -selection clipboard'
+alias pbpaste='xclip -selection clipboard -o'
+alias astrovim='nvim'
+alias vim='nvim'
+alias vi='/usr/bin/vim'
+alias cat='batcat'
+alias find='fdfind'
+alias rg='rg -p'
+
+# enable programmable completion features (you don't need to enable
+# this, if it's already enabled in /etc/bash.bashrc and /etc/profile
+# sources /etc/bash.bashrc).
+if ! shopt -oq posix; then
+  if [ -f /usr/share/bash-completion/bash_completion ]; then
+    . /usr/share/bash-completion/bash_completion
+  elif [ -f /etc/bash_completion ]; then
+    . /etc/bash_completion
+  fi
+fi
+
+export PATH="$HOME/.local/bin:$PATH"
+
+# Search for the latest Python venv (e.g., py311, py312, py313) in HOME
+LATEST_VENV=$(ls -d $HOME/py[0-9]* 2>/dev/null | sort -V | tail -n 1)
+
+# If found and contains an activation script, source it
+if [ -n "$LATEST_VENV" ] && [ -f "$LATEST_VENV/bin/activate" ]; then
+    source "$LATEST_VENV/bin/activate"
+fi
+
+if [ -n "$TMUX" ]; then
+    export TERM=screen-256color
+fi
+
+# just for fun
+echo -e "${C_RED}
+                            .-@@@@@@@@@-.                         
+                      .-@@@@@@@@@@@@@@@@@@@@@-.                     
+                  .-@@@@@@@@@@@@     @@@@@@@@@@@@-.                
+               .-@@@@@@@@.                  .@@@@@@@@-.             
+             .-@@@@@@.                          .@@@@@@-.           
+           .-@@@@.              ......              .@@@@-.         
+         .-@@@@.           .-@@@@@@@@@@@@-.           .@@@@-.       
+       .-@@@@.            '@@@@@@@@@@@@@@@@'            .@@@@-.     
+      .-@@@.              @@@@@@@@@@@@@@@@@@              .@@@-.    
+     .-@@@.               @@@@@@@@@@@@@@@@@@               .@@@-.   
+    .-@@@. .-'@@@@@'-.    '@@@@@@@@@@@@@@@@'    .-'@@@@@'-. .@@@-.  
+   .-@@@ .-@.      .@@,   .666-@@@@@@@@-666.   ,@@.      .@- .@@@-. 
+  .-@@@. @@.        .@@@.  '@    '><'    @'  .@@@.        .@@ .@@@-.
+  -@@@  .@@.         @@@. @@'-.-'@''@'-.-'@@ .@@@         .@@.  @@@-
+ -@@@.   '@@'.-'     '@@@  '@@@@@'  '@@@@@'  @@@'     '-.'@@'   '@@@-
+ -@@.     ''-''       '@@@  '@@@@-''-@@@@'  @@@'       ''-''     .@@-
+ @@@'      .--@@@@-..   '@@@-. 88@@@@88 .-@@@'   ..-@@@@--.      .@@@
+.@@@-    '@@@@@@^-@@@@',    ..-,'''''',-..    ,'@@@@-^@@@@@@'    -@@@.
+ @@@.   '@@@@'      '@@@'--@@@@--    --@@@@--'@@@'      '@@@@'   .@@@
+ -@@.   '@@@'        '@@@@''   ..,  ,..   ''@@@@'        '@@@'   .@@-
+ -@@@'   '@'     ,     ''' .-@@@@,  ,@@@@-. '''     ,     '@'   '@@@-
+  -@@@.   '@-    ,@    .'@@@@@@-'    '-@@@@@@'     @,    -@'   .@@@-
+  .-@@@.   @@@   -@' ,@@@@.                .@@@@, '@-   @@@   .@@@-.
+   .-@@@.  '@@@@@'' ,@@@-'     '-    -'     '-@@@, ''@@@@@'  .@@@-. 
+    .-@@@.   '''    @@@@.       ''  ''       .@@@@    '''   .@@@-.  
+     .-@@@.        @@@@.        '@  @'        .@@@@        .@@@-.   
+      .-@@@.      '@@@@        .@@  @@.        @@@@'      .@@@-.    
+       .-@@@@.     '@@@'      '@@'  '@@'      '@@@'     .@@@@.     
+         .-@@@@.    -@@'.    @@@@    @@@@    .'@@-    .@@@@-.       
+           .-@@@@.   '@@@...@@@-      -@@@...@@@'   .@@@@-.         
+             .-@@@@@@. '--@@@@-'      '-@@@@--' @@@@@@@-.           
+               .-@@@@@@@@                    @@@@@@@-.              
+                  .-@@@@@@@@@@@@     @@@@@@@@@@@@-.
+                      .-@@@@@@@@@@@@@@@@@@@@@-.
+                            .-@@@@@@@@@-.
+
+                         Welcome to HYDRA! 
+
+        WARNING: You are entering the restricted area of Hydra.
+                     Access credentials required:
+"
+
+source /home/herpich/.config/broot/launcher/bash/br
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/herpich/.local/bin:$PATH"
+. "$HOME/.cargo/env"
+[[ ${BLE_VERSION-} ]] && ble-attach

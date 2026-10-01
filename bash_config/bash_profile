@@ -8,3 +8,8 @@ fi
 if [ -x /usr/bin/dircolors ]; then
 test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
 fi
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/herpich/.local/bin:$PATH"
+. "$HOME/.cargo/env"
