@@ -1,0 +1,21 @@
+# Most terminals encode Backspace as either C-h or C-?. Keep both encodings
+# deleting one character; C-h cannot reliably be distinguished from Ctrl+Backspace.
+ble-bind -f 'BS'   'delete-region-or delete-backward-char'
+ble-bind -f 'C-h'  'delete-region-or delete-backward-char'
+ble-bind -f 'C-?'  'delete-region-or delete-backward-char'
+
+# Bind Ctrl+_ to delete previous word (extended word definition)
+ble-bind -f 'C-BS' kill-backward-eword
+ble-bind -f 'C-_'  kill-backward-eword
+
+# Bind Alt+Backspace to delete the previous word for all Backspace encodings.
+ble-bind -f 'M-BS'   kill-backward-eword
+ble-bind -f 'M-C-h'  kill-backward-eword
+ble-bind -f 'M-C-?'  kill-backward-eword
+ble-bind -f 'M-DEL'  kill-backward-eword
+
+# Rebind Ctrl+W to delete Unix-style space-delimited word
+ble-bind -f 'C-w'  kill-backward-uword
+
+# Bind Ctrl+Delete to delete next word (extended word definition)
+ble-bind -f 'C-DEL' kill-forward-eword
