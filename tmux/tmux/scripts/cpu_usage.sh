@@ -59,21 +59,22 @@ function colour_bar {
     fi
 }
 
+# Always draw 10 squares: solid and coloured for usage, black outlines for the
+# rest. Both glyphs have the same size and fit in one cell.
 function create_bar {
     local cpu_usage=$1
-    local num_bars=$(echo "($cpu_usage + 10 - 1) / 10" | bc)
+    local num_bars=$(((cpu_usage + 9) / 10))
     local colour=$(colour_bar $num_bars)
     local bar="#[fg=$colour]"
-    for i in $(seq 1 $num_bars); do
-        bar="${bar}󰝤"
+    for ((i = 1; i <= 10; i++)); do
+        [ $i -eq $((num_bars + 1)) ] && bar="${bar}#[fg=#000000]"
+        if [ $i -le $num_bars ]; then
+            bar="${bar}◼"
+        else
+            bar="${bar}◻"
+        fi
     done
-    bar="${bar}#[fg=#00000]"
-    number_of_spaces=$((10 - num_bars))
-    echo $number_of_spaces
-    for i in $(seq 1 $((10 - num_bars))); do
-        bar="${bar}"
-    done
-    echo $bar
+    echo "$bar"
 }
 
 
